@@ -3,7 +3,36 @@ const { logNotification } = require('../utils/logger');
 
 exports.list = async (req, res) => {
   try {
-    const movies = await Movie.find().sort({ createdAt: -1 });
+    const { page, limit, category, q } = req.query;
+    const filter = {};
+
+    if (category) {
+      filter.category = { $regex: new RegExp(`^${category}$`, 'i') };
+    }
+    if (q) {
+      const rx = new RegExp(q, 'i');
+      filter.$or = [{ title: rx }, { details: rx }];
+    }
+
+    if (page || limit) {
+      const pageNum = Math.max(1, parseInt(page, 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+      const [items, total] = await Promise.all([
+        Movie.find(filter)
+          .sort({ createdAt: -1 })
+          .skip((pageNum - 1) * limitNum)
+          .limit(limitNum),
+        Movie.countDocuments(filter),
+      ]);
+      return res.json({
+        items,
+        total,
+        page: pageNum,
+        totalPages: Math.ceil(total / limitNum),
+      });
+    }
+
+    const movies = await Movie.find(filter).sort({ createdAt: -1 });
     res.json(movies);
   } catch (e) {
     res.status(500).json({ error: 'Failed to fetch movies.' });
