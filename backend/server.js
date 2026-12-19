@@ -85,6 +85,7 @@ app.use(require('./routes/notificationRoutes'));
 app.use(require('./routes/statsRoutes'));
 app.use(require('./routes/uploadRoutes'));
 app.use(require('./routes/backupRoutes'));
+app.use('/api/ai', require('./routes/aiRoutes'));
 app.use(require('./routes/pageRoutes'));
 
 // Fallback 404 handler for unmatched routes

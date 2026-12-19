@@ -29,7 +29,7 @@ exports.downloadBackup = async (req, res) => {
         filename = 'sessions.json';
         break;
       case 'notifications':
-        data = readNotifications();
+        data = await readNotifications();
         filename = 'notifications.json';
         break;
       default:
@@ -68,7 +68,7 @@ exports.downloadZipBackup = async (req, res) => {
       Admin.find(),
       Session.find()
     ]);
-    const notifications = readNotifications();
+    const notifications = await readNotifications();
 
     // Append JSON data directly as virtual files
     archive.append(JSON.stringify(movies, null, 2), { name: 'movies.json' });
